@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbit-continuity"
+version = "1.0.0"
+description = "L'écosystème Apple, sur tous les OS : presse-papiers, fichiers, notifications et clavier entre macOS, Windows, Linux, Android et iOS."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Orbit" }]
+dependencies = []
+
+[project.scripts]
+orbit = "orbit.cli:main"
+orbit-app = "orbit.app:main"
+
+[tool.setuptools]
+packages = ["orbit"]
+
+[tool.setuptools.package-data]
+orbit = ["web/*"]

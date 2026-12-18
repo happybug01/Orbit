@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.orbit/
+*.part
+.orbit-*
+dist/
+build/
+*.egg-info/
+.DS_Store
+
+# généré par packaging/build.sh (URL du manifeste gravée dans la compilation)
+orbit/_buildinfo.py
+
+# artefacts de publication locaux et clés privées
+release/
+dist-1.2/
+update-keys.json
+*.jks
+*.apk
+*.idsig
