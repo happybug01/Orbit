@@ -73,9 +73,16 @@ jobs:
     needs: build
     runs-on: ubuntu-22.04
     steps:
-      - name: Télécharger les archives de ce run
+      - name: Télécharger l’archive Windows de ce run
         uses: actions/download-artifact@v4
         with:
+          name: Orbit-windows-x64.zip
+          path: release
+          github-token: ${{ github.token }}
+      - name: Télécharger l’archive Linux de ce run
+        uses: actions/download-artifact@v4
+        with:
+          name: Orbit-linux-x64.tar.gz
           path: release
           github-token: ${{ github.token }}
       - name: Publier la release v1.7.1-pc
@@ -94,5 +101,7 @@ jobs:
           files: |
             release/Orbit-windows-x64.zip
             release/Orbit-linux-x64.tar.gz
+          fail_on_unmatched_files: true
+          fail_on_missing_files: true
           draft: false
           prerelease: false
