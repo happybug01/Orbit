@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0E">
+<title>Orbit</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="/">
+    <svg class="mark" viewBox="0 0 30 30" aria-hidden="true">
+      <ellipse cx="15" cy="15" rx="13" ry="5" transform="rotate(-24 15 15)" fill="none" stroke="#5D74D6" stroke-width="1.2"/>
+      <circle cx="15" cy="15" r="5" fill="#6E8BFF"/>
+    </svg>
+    <span>Orbit</span>
+  </a>
+  <div class="bar-side">
+    <span class="pill" id="device-pill"><span class="dot" id="self-dot"></span><span id="self-label">Cet appareil</span></span>
+    <button class="link" id="btn-guest">Invité</button>
+    <button class="link" id="btn-settings">Réglages</button>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Appareils</h2>
+      <div class="block-meta">
+        <span id="peer-count">0</span>
+        <button class="link" id="btn-rescan">Rechercher</button>
+      </div>
+    </div>
+    <div id="peers" class="peers"></div>
+    <form class="connect" id="form-connect">
+      <input id="connect-address" placeholder="192.168.1.42:47800" autocomplete="off" spellcheck="false">
+      <button class="btn" type="submit">Connecter</button>
+    </form>
+  </section>
+
+  <section class="block hero">
+    <div class="block-head">
+      <div>
+        <h2>Presse-papiers</h2>
+        <p class="hint">Ce que tu copies ici apparaît sur tous tes appareils.</p>
+      </div>
+      <label class="switch" title="Synchronisation automatique">
+        <input type="checkbox" id="toggle-clipboard" checked>
+        <span class="track"></span>
+      </label>
+    </div>
+    <textarea id="clipboard-input" rows="5" placeholder="Colle un texte, un lien, un code…"></textarea>
+    <div class="row">
+      <button class="btn primary" id="btn-clip-send">Envoyer sur tous les appareils</button>
+      <button class="btn" id="btn-clip-grab">Récupérer</button>
+      <span class="meta" id="clipboard-meta"></span>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <div>
+        <h2>Écran</h2>
+        <p class="hint">Regarde l'écran d'un appareil, depuis ce navigateur. Le partage demande son accord.</p>
+      </div>
+      <select id="screen-target" class="select"></select>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-screen-ask">Demander l'écran</button>
+      <button class="btn" id="btn-screen-stop">Arrêter</button>
+      <label class="switch" title="Envoyer les appuis sur l'écran de l'autre appareil">
+        <input type="checkbox" id="screen-control">
+        <span class="track"></span>
+      </label>
+      <span class="meta">Contrôle</span>
+      <label class="switch" title="Entendre le son de l'autre appareil, calé sur l'image">
+        <input type="checkbox" id="screen-audio" checked>
+        <span class="track"></span>
+      </label>
+      <span class="meta">Son</span>
+      <span class="meta" id="screen-meta"></span>
+    </div>
+    <div class="screen-stage" id="screen-stage" hidden>
+      <img id="screen-frame" alt="Écran de l'autre appareil">
+    </div>
+
+    <div class="row" id="phone-controls" hidden>
+      <button class="btn small" id="phone-back" type="button">◀ Retour</button>
+      <button class="btn small" id="phone-home" type="button">● Accueil</button>
+      <button class="btn small" id="phone-recents" type="button">■ Récentes</button>
+      <input id="phone-text" class="input" placeholder="Écrire sur le téléphone…">
+      <button class="btn primary" id="phone-send" type="button">Envoyer</button>
+    </div>
+
+    <div class="row between">
+      <div>
+        <strong class="subhead">Android sans fil</strong>
+        <p class="hint" id="android-hint">
+          Débogage sans fil activé sur le téléphone : Orbit le trouve, l'appaire avec le code affiché, et le
+          pilote — sans câble.
+        </p>
+      </div>
+      <button class="btn small" id="btn-android-find" type="button">Chercher un téléphone</button>
+    </div>
+    <div class="row" id="android-pair-row">
+      <select id="android-service" class="select"></select>
+      <input id="android-code" class="input" inputmode="numeric" autocomplete="one-time-code"
+             maxlength="6" placeholder="code à 6 chiffres">
+      <button class="btn primary" id="btn-android-pair" type="button">Appairer</button>
+    </div>
+    <div id="android-known" class="android-known"></div>
+  </section>
+
+  <section class="block">
+    <div class="row between">
+      <div>
+        <strong class="subhead">Orbit Cast</strong>
+        <p class="hint" id="cast-hint">
+          L'application Android d'Orbit : l'écran, le son et le tactile, sans ADB ni options développeur.
+          Ouvre-la sur le téléphone, touche « Démarrer le partage », puis connecte ici avec le code affiché.
+        </p>
+      </div>
+      <button class="btn small" id="btn-cast-find" type="button">Chercher</button>
+    </div>
+    <div class="row">
+      <input id="cast-host" class="input" placeholder="adresse du téléphone (192.168.1.42)">
+      <input id="cast-code" class="input" inputmode="numeric" autocomplete="one-time-code"
+             maxlength="6" placeholder="code à 6 chiffres">
+      <button class="btn primary" id="btn-cast-connect" type="button">Connecter</button>
+    </div>
+    <div id="cast-found" class="android-known"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <div>
+        <h2>Envoyer un fichier</h2>
+        <p class="hint">Chiffré de bout en bout, directement sur le réseau local.</p>
+      </div>
+      <select id="drop-target" class="select"></select>
+    </div>
+    <label class="drop" id="dropzone">
+      <input type="file" id="file-input" multiple hidden>
+      <strong>Choisir un fichier</strong>
+      <span>ou le déposer ici</span>
+    </label>
+    <div id="transfers" class="transfers"></div>
+  </section>
+
+  <details class="block tools">
+    <summary>
+      <h2>Autres outils</h2>
+      <span class="hint">notifications · lien · clavier</span>
+    </summary>
+    <div class="tools-grid">
+      <div>
+        <label class="field">Notification</label>
+        <input id="notify-title" class="input" placeholder="Titre" maxlength="80">
+        <input id="notify-body" class="input" placeholder="Message (optionnel)" maxlength="400">
+        <button class="btn" id="btn-notify">Envoyer la notification</button>
+      </div>
+      <div>
+        <label class="field">Ouvrir un lien là-bas</label>
+        <input id="handoff-url" class="input" placeholder="https://…" spellcheck="false">
+        <button class="btn" id="btn-handoff">Ouvrir</button>
+      </div>
+      <div>
+        <label class="field">Clavier distant</label>
+        <select id="keyboard-target" class="select wide"></select>
+        <div class="row tight">
+          <input id="keyboard-text" class="input" placeholder="Écrire sur l'autre appareil…">
+          <button class="btn" id="btn-type">Écrire</button>
+        </div>
+        <div class="keys" id="keys">
+          <button class="key" data-key="return">Entrée</button>
+          <button class="key" data-key="tab">Tab</button>
+          <button class="key" data-key="escape">Échap</button>
+          <button class="key" data-key="space">Espace</button>
+          <button class="key" data-key="backspace">⌫</button>
+          <button class="key" data-key="arrowleft">←</button>
+          <button class="key" data-key="arrowup">↑</button>
+          <button class="key" data-key="arrowdown">↓</button>
+          <button class="key" data-key="arrowright">→</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Récemment</h2>
+      <span class="meta" id="activity-count">0</span>
+    </div>
+    <ol id="activities" class="activities">
+      <li class="empty">Rien à signaler pour l'instant.</li>
+    </ol>
+  </section>
+
+  <details class="block self">
+    <summary><h2>Cet appareil</h2></summary>
+    <dl class="metrics">
+      <div><dt>Nom</dt><dd id="self-name">—</dd></div>
+      <div><dt>Système</dt><dd id="self-os">—</dd></div>
+      <div><dt>Adresse</dt><dd id="self-ip">—</dd></div>
+      <div><dt>Batterie</dt><dd id="self-battery">—</dd></div>
+      <div><dt>Reçus dans</dt><dd id="self-dir">—</dd></div>
+      <div><dt>Empreinte</dt><dd><code id="self-fingerprint">—</code></dd></div>
+    </dl>
+  </details>
+</main>
+
+<!-- Appairage ---------------------------------------------------------- -->
+<div class="overlay" id="pairing-overlay" hidden>
+  <div class="modal">
+    <h2 id="pairing-title">Nouvel appareil</h2>
+    <p class="modal-sub">Vérifie que ces six chiffres sont identiques sur les deux écrans.</p>
+    <div class="sas" id="pairing-code">000 000</div>
+    <p class="modal-note" id="pairing-note"></p>
+    <div class="modal-actions">
+      <button class="btn" id="btn-pair-refuse">Refuser</button>
+      <button class="btn primary" id="btn-pair-accept">Accepter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invité ------------------------------------------------------------- -->
+<div class="overlay" id="guest-overlay" hidden>
+  <div class="modal wide">
+    <h2>Inviter un téléphone</h2>
+    <p class="modal-sub">Il ouvre ce lien dans son navigateur, sans rien installer, et peut t'envoyer fichiers et textes.</p>
+    <div class="guest-body">
+      <div class="qr-wrap" id="qr-wrap"><div class="qr-placeholder">QR</div></div>
+      <div class="guest-info">
+        <label class="field">Lien invité</label>
+        <div class="copy-row">
+          <input id="guest-url" readonly>
+          <button class="btn small" id="btn-guest-copy">Copier</button>
+        </div>
+        <p class="modal-note" id="guest-note">Valable une heure.</p>
+        <button class="btn small" id="btn-guest-new">Nouveau lien</button>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn primary" id="btn-guest-close">Fermer</button></div>
+  </div>
+</div>
+
+<!-- Réglages ----------------------------------------------------------- -->
+<div class="overlay" id="settings-overlay" hidden>
+  <div class="modal">
+    <h2>Réglages</h2>
+    <label class="field" for="input-name">Nom de cet appareil</label>
+    <div class="copy-row">
+      <input id="input-name">
+      <button class="btn small" id="btn-rename">Renommer</button>
+    </div>
+    <label class="field">Dossier de réception</label>
+    <input id="input-dir" class="input">
+    <label class="row between">
+      <span>Synchroniser le presse-papiers</span>
+      <span class="switch"><input type="checkbox" id="set-clipboard"><span class="track"></span></span>
+    </label>
+    <label class="row between">
+      <span>Afficher les notifications reçues</span>
+      <span class="switch"><input type="checkbox" id="set-notify"><span class="track"></span></span>
+    </label>
+    <p class="modal-note" id="settings-note"></p>
+    <div class="modal-actions">
+      <button class="btn" id="btn-settings-close">Fermer</button>
+      <button class="btn primary" id="btn-settings-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
