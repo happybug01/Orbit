@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orbit Cast</string>
+    <string name="accessibility_description">Permet à Orbit, sur votre ordinateur, de toucher l\'écran de ce téléphone (tactile, glissement, retour, accueil). Orbit ne lit aucun contenu de l\'écran par ce service.</string>
+</resources>

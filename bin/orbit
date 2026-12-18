@@ -1,0 +1,5 @@
+#!/bin/sh
+# Lanceur d'Orbit : utilise le Python 3 du système, aucune dépendance à installer.
+set -e
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+exec python3 "$ROOT/bin/orbit-launch.py" "$@"
