@@ -1,0 +1,98 @@
+name: publish-pc
+
+# Construit puis publie Windows et Linux dans le même run GitHub Actions.
+# Aucune clé privée et aucun manifeste de mise à jour signé.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows x64
+            asset: Orbit-windows-x64.zip
+          - os: ubuntu-22.04
+            label: Linux x86_64
+            asset: Orbit-linux-x64.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Vérifier la syntaxe
+        run: python -m compileall -q orbit
+      - name: Compiler Orbit
+        shell: bash
+        run: python -m PyInstaller packaging/orbit.spec --noconfirm --clean
+      - name: Empaqueter Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Compress-Archive -Path dist/Orbit -DestinationPath "release/${{ matrix.asset }}"
+      - name: Empaqueter Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p release
+          tar -czf "release/${{ matrix.asset }}" -C dist Orbit
+      - name: Empreinte SHA-256
+        shell: bash
+        run: |
+          cd release
+          shasum -a 256 "${{ matrix.asset }}" 2>/dev/null || sha256sum "${{ matrix.asset }}"
+      - name: Téléverser l’archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: release/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Release Windows + Linux
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Télécharger les archives de ce run
+        uses: actions/download-artifact@v4
+        with:
+          path: release
+          github-token: ${{ github.token }}
+      - name: Publier la release v1.7.1-pc
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.7.1-pc
+          name: Orbit 1.7.1 — Windows + Linux
+          body: |
+            Archives PC reconstruites depuis Orbit 1.7.1.
+
+            - Windows x64 : `Orbit-windows-x64.zip`
+            - Linux x86_64 : `Orbit-linux-x64.tar.gz`
+
+            Les binaires ne sont pas signés avec Authenticode ou une clé Apple.
+            Le manifeste de mise à jour signé n'est pas modifié par cette release.
+          files: |
+            release/Orbit-windows-x64.zip
+            release/Orbit-linux-x64.tar.gz
+          draft: false
+          prerelease: false
