@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070a">
+<title>Orbit · Invité</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/join.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header>
+  <div class="mark"><span class="core"></span><span class="ring"></span></div>
+  <div>
+    <h1>Orbit</h1>
+    <p id="host">Connexion à l'appareil…</p>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Envoyer un fichier</h2>
+    <p class="sub">Il arrive directement sur l'ordinateur, sans installation ni compte.</p>
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple hidden>
+      <strong>Choisir un fichier</strong>
+      <span>ou le déposer ici</span>
+    </label>
+    <div id="queue" class="queue"></div>
+  </section>
+
+  <section class="card">
+    <h2>Envoyer un texte</h2>
+    <p class="sub">Il est copié dans le presse-papiers de l'ordinateur et poussé vers ses autres appareils.</p>
+    <textarea id="text" rows="4" placeholder="Un lien, un code, une phrase…"></textarea>
+    <button class="btn" id="send-text">Envoyer le texte</button>
+  </section>
+
+  <section class="card">
+    <h2>Ce qu'il y a dans son presse-papiers</h2>
+    <pre id="clipboard" class="clip">—</pre>
+    <div class="row">
+      <button class="btn ghost" id="refresh">Rafraîchir</button>
+      <button class="btn ghost" id="copy">Copier</button>
+    </div>
+  </section>
+
+  <p class="legal">Connexion chiffrée de bout en bout, sur le réseau local uniquement. Ce lien expire automatiquement.</p>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/join.js"></script>
+</body>
+</html>

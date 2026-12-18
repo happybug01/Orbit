@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Orbit
+Comment=Presse-papiers, fichiers et continuité entre tous tes appareils
+Exec=orbit app
+Icon=network-wireless
+Terminal=false
+Categories=Utility;Network;
